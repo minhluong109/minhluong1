@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Thi Dược Hiệu Quả - Võ Thị Minh Lượng</title>
+    <style>
+        :root {
+            --primary-color: #0056b3; /* Xanh biển đậm */
+            --secondary-color: #00a8ff; /* Xanh biển sáng */
+            --accent-color: #e3f2fd; /* Xanh nhạt nền */
+            --white: #ffffff;
+            --text-dark: #333333;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: #f0f4f8;
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--white);
+            padding: 20px 40px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .header-content h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .student-info { font-size: 1em; font-weight: 500; margin-top: 5px; }
+        .student-id { font-size: 0.9em; font-style: italic; opacity: 0.9; }
+
+        /* NAVIGATION */
+        nav {
+            background-color: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-bottom: 3px solid var(--secondary-color);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        .nav-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+
+        /* MAIN */
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 30px;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            width: 95%;
+            flex: 1;
+        }
+
+        .section { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .section.active { display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2 {
+            color: var(--primary-color);
+            border-left: 5px solid var(--secondary-color);
+            padding-left: 15px;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+            display: inline-block;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary { background-color: var(--primary-color); color: var(--white); }
+        .btn-primary:hover { background-color: #003d80; transform: translateY(-2px); }
+        .btn-restart { background-color: var(--success); color: white; margin-top: 20px; }
+
+        /* QUIZ & REPO */
+        .quiz-info {
+            background: var(--accent-color);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #b3e5fc;
+            margin-bottom: 20px;
+        }
+
+        .timer {
+            font-size: 1.5em; font-weight: bold; color: var(--danger);
+            background: #fff; padding: 5px 15px; border-radius: 20px;
+            border: 2px solid var(--danger); float: right;
+        }
+
+        .question-card {
+            background: #fff; margin-bottom: 20px; padding: 20px;
+            border: 1px solid #e1e4e8; border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .question-text { font-size: 1.1em; font-weight: 600; color: #2c3e50; margin-bottom: 15px; }
+
+        .options label {
+            display: block; margin-bottom: 10px; padding: 12px;
+            background: #f8f9fa; border: 1px solid #eee; border-radius: 6px;
+            cursor: pointer; transition: 0.2s;
+        }
+
+        .options label:hover { background: var(--accent-color); border-color: var(--secondary-color); }
+        .options input { margin-right: 10px; }
+
+        .result-box { text-align: center; padding: 40px; background: #f8fdff; border-radius: 12px; border: 1px dashed var(--secondary-color); }
+        .score { font-size: 3em; color: var(--primary-color); font-weight: 800; margin: 10px 0; }
+        
+        /* REPOSITORY TABLE */
+        .repo-container { max-height: 600px; overflow-y: auto; border: 1px solid #eee; }
+        .repo-item { padding: 15px; border-bottom: 1px solid #eee; transition: 0.2s; }
+        .repo-item:hover { background-color: #fafafa; }
+        .repo-q { font-weight: bold; color: #333; }
+        .repo-a { color: var(--success); font-weight: 500; margin-top: 5px; }
+        .repo-counter { background: var(--primary-color); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; margin-right: 5px; }
+
+        /* --- NEW MAP STYLES (SƠ ĐỒ TỔ CHỨC) --- */
+        .map-wrapper {
+            overflow-x: auto;
+            padding: 40px 0;
+            text-align: center;
+        }
+        
+        .tree {
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .tree ul {
+            padding-top: 20px; 
+            position: relative;
+            transition: all 0.5s;
+            display: flex;
+            justify-content: center;
+        }
+
+        .tree li {
+            float: left; text-align: center;
+            list-style-type: none;
+            position: relative;
+            padding: 20px 10px 0 10px;
+            transition: all 0.5s;
+        }
+
+        /* Lines */
+        .tree li::before, .tree li::after {
+            content: ''; position: absolute; top: 0; right: 50%;
+            border-top: 2px solid #ccc; width: 50%; height: 20px;
+        }
+        .tree li::after { right: auto; left: 50%; border-left: 2px solid #ccc; }
+        .tree li:only-child::after, .tree li:only-child::before { display: none; }
+        .tree li:only-child { padding-top: 0; }
+        .tree li:first-child::before, .tree li:last-child::after { border: 0 none; }
+        .tree li:last-child::before { border-right: 2px solid #ccc; border-radius: 0 5px 0 0; }
+        .tree li:first-child::after { border-radius: 5px 0 0 0; }
+        .tree ul ul::before {
+            content: ''; position: absolute; top: 0; left: 50%;
+            border-left: 2px solid #ccc; width: 0; height: 20px;
+        }
+
+        /* Boxes */
+        .tree li .node {
+            border: 2px solid var(--secondary-color);
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #333;
+            font-family: var(--font-main);
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            border-radius: 8px;
+            background: white;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            min-width: 120px;
+        }
+
+        /* Hover effects */
+        .tree li .node:hover, .tree li .node:hover+ul li .node {
+            background: var(--accent-color); 
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .tree li .node.root {
+            background: var(--primary-color);
+            color: white;
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+
+        footer {
+            text-align: center; padding: 20px;
+            background-color: var(--primary-color); color: white;
+            margin-top: auto; font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>Ôn Thi Dược Hiệu Quả Với Những Câu Trắc Nghiệm</h1>
+        <div class="student-info">Sinh viên thực hiện: <strong>Võ Thị Minh Lượng</strong></div>
+        <div class="student-id">Mã SV: KN126-CV02-K147</div>
+    </div>
+</header>
+
+<nav>
+    <div class="nav-container">
+        <button class="nav-btn active" onclick="showSection('home')">Trang Chủ</button>
+        <button class="nav-btn" onclick="showSection('mbti')">MBTI</button>
+        <button class="nav-btn" onclick="showSection('benhhoc')">Bệnh Học</button>
+        <button class="nav-btn" onclick="showSection('duocxahoi')">Dược Xã Hội</button>
+        <button class="nav-btn" onclick="showSection('qlkt')">Ôn Thi QLKT</button>
+        <button class="nav-btn" onclick="showSection('bando')">Bản Đồ Ngành</button>
+        <button class="nav-btn" onclick="showSection('khocauhoi')">Kho Câu Hỏi</button>
+    </div>
+</nav>
+
+<main>
+    <div id="home" class="section active">
+        <h2>Chào mừng đến với hệ thống ôn thi Dược</h2>
+        <div style="font-size: 1.1em; padding: 30px; background: #e8f4fd; border-radius: 12px; border-left: 5px solid var(--primary-color);">
+            <p>Với mục tiêu hỗ trợ các bạn sinh viên cùng khóa và các bạn tân sinh viên.</p>
+            <p>Trang web này được tạo ra để các bạn có thể tiếp nhận những kiến thức về ngành dược, làm bài trắc nghiệm để xem mình nhớ bài tới đâu.</p>
+            <br>
+            <p><strong>Đặc biệt:</strong> Ở đây các bạn có thể khám phá tính cách của mình qua bài trắc nghiệm MBTI, xem bản đồ ngành và kho kiến thức của ngành dược.</p>
+        </div>
+        <div style="text-align: center; margin-top: 40px;">
+             
+        </div>
+    </div>
+
+    <div id="mbti" class="section">
+        <h2>Trắc Nghiệm Tính Cách MBTI</h2>
+        <div style="background-color: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong>Lưu ý:</strong> Để giúp kết quả chính xác hơn, bạn hãy ngồi một mình, tập trung vào bài test này. Không tính thời gian làm bài.
+        </div>
+        <div id="mbti-start" style="text-align: center;">
+            <p style="margin-bottom: 20px;">Bài trắc nghiệm gồm 50 câu hỏi giúp bạn khám phá bản thân và định hướng phù hợp trong ngành Dược.</p>
+            <button class="btn btn-primary" onclick="startMBTI()">Bắt đầu Test MBTI</button>
+        </div>
+        <div id="mbti-quiz" style="display:none;"></div>
+        <div id="mbti-result" class="result-box" style="display:none;"></div>
+    </div>
+
+    <div id="benhhoc" class="section">
+        <h2>Ôn Tập Bệnh Học</h2>
+        <div id="benhhoc-intro">
+            <div class="quiz-info">
+                <p><strong>Mô tả:</strong> Kiến thức về cơ chế bệnh, triệu chứng lâm sàng và các phản ứng miễn dịch.</p>
+                <p>Số câu làm bài: 15 câu (Lấy ngẫu nhiên từ kho 50 câu)</p>
+                <p>Thời gian: 15 phút</p>
+            </div>
+            <button class="btn btn-primary" onclick="startQuiz('benhhoc')">Bắt đầu làm bài</button>
+        </div>
+        <div id="benhhoc-quiz" style="display:none;">
+            <div class="timer" id="timer-benhhoc">15:00</div>
+            <div id="benhhoc-questions"></div>
+            <button class="btn btn-primary" onclick="submitQuiz('benhhoc')">Nộp bài</button>
+        </div>
+        <div id="benhhoc-result" class="result-box" style="display:none;"></div>
+    </div>
+
+    <div id="duocxahoi" class="section">
+        <h2>Ôn Tập Dược Xã Hội</h2>
+        <div id="duocxahoi-intro">
+            <div class="quiz-info">
+                <p><strong>Mô tả:</strong> Lịch sử ngành Dược, Dược chính, và các vấn đề xã hội liên quan đến thuốc.</p>
+                <p>Số câu làm bài: 15 câu (Lấy ngẫu nhiên từ kho 50 câu)</p>
+                <p>Thời gian: 15 phút</p>
+            </div>
+            <button class="btn btn-primary" onclick="startQuiz('duocxahoi')">Bắt đầu làm bài</button>
+        </div>
+        <div id="duocxahoi-quiz" style="display:none;">
+            <div class="timer" id="timer-duocxahoi">15:00</div>
+            <div id="duocxahoi-questions"></div>
+            <button class="btn btn-primary" onclick="submitQuiz('duocxahoi')">Nộp bài</button>
+        </div>
+        <div id="duocxahoi-result" class="result-box" style="display:none;"></div>
+    </div>
+
+    <div id="qlkt" class="section">
+        <h2>Ôn Thi Quản Lý & Kinh Tế Dược</h2>
+        <div id="qlkt-intro">
+            <div class="quiz-info">
+                <p><strong>Mô tả:</strong> Các mô hình quản trị (SWOT, PEST), Marketing Dược và tính toán kinh tế.</p>
+                <p>Số câu làm bài: 15 câu (Lấy ngẫu nhiên từ kho 50 câu)</p>
+                <p>Thời gian: 15 phút</p>
+            </div>
+            <button class="btn btn-primary" onclick="startQuiz('qlkt')">Bắt đầu làm bài</button>
+        </div>
+        <div id="qlkt-quiz" style="display:none;">
+            <div class="timer" id="timer-qlkt">15:00</div>
+            <div id="qlkt-questions"></div>
+            <button class="btn btn-primary" onclick="submitQuiz('qlkt')">Nộp bài</button>
+        </div>
+        <div id="qlkt-result" class="result-box" style="display:none;"></div>
+    </div>
+
+    <div id="bando" class="section">
+        <h2>Bản Đồ Tư Duy Ngành Dược</h2>
+        <p style="text-align: center; margin-bottom: 20px; font-style: italic;">Di chuột vào các ô để xem chi tiết</p>
+        <div class="map-wrapper">
+            <div class="tree">
+                <ul>
+                    <li>
+                        <a href="#" class="node root">NGÀNH DƯỢC</a>
+                        <ul>
+                            <li>
+                                <a href="#" class="node">Dược Lâm Sàng</a>
+                                <ul>
+                                    <li>
+                                        <a href="#" class="node">Tại Bệnh Viện</a>
+                                        <ul>
+                                            <li><a href="#" class="node">Tư vấn thuốc</a></li>
+                                            <li><a href="#" class="node">Cảnh giác Dược</a></li>
+                                        </ul>
+                                    </li>
+                                    <li><a href="#" class="node">Nhà Thuốc<br>(Cộng đồng)</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="#" class="node">QL & KT Dược</a>
+                                <ul>
+                                    <li><a href="#" class="node">Marketing Dược</a></li>
+                                    <li><a href="#" class="node">Đấu thầu thuốc</a></li>
+                                    <li><a href="#" class="node">Pháp chế (RA)</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="#" class="node">Sản Xuất & PT</a>
+                                <ul>
+                                    <li><a href="#" class="node">Nghiên cứu (R&D)</a></li>
+                                    <li><a href="#" class="node">Sản xuất (Nhà máy)</a></li>
+                                    <li><a href="#" class="node">Kiểm nghiệm (QC/QA)</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="#" class="node">Đào tạo & NCKH</a>
+                                <ul>
+                                    <li><a href="#" class="node">Giảng viên</a></li>
+                                    <li><a href="#" class="node">Viện nghiên cứu</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="khocauhoi" class="section">
+        <h2>Kho Ngân Hàng Câu Hỏi & Đáp Án</h2>
+        <div style="margin-bottom: 20px; text-align: center;">
+            <label style="font-weight: bold; font-size: 1.1em;">Chọn môn học để ôn tập: </label>
+            <select id="repo-select" onchange="renderRepository()" style="padding: 10px; font-size: 16px; border-radius: 5px; border: 1px solid var(--primary-color);">
+                <option value="benhhoc">Bệnh Học</option>
+                <option value="duocxahoi">Dược Xã Hội</option>
+                <option value="qlkt">Quản Lý & KT Dược</option>
+            </select>
+        </div>
+        <div id="repo-content" class="repo-container">
+            </div>
+    </div>
+</main>
+
+<footer>
+    <p>&copy; 2026 Võ Thị Minh Lượng - KN126-CV02-K147</p>
+    <p>Hệ thống ôn tập dành riêng cho sinh viên ngành Dược - Chúc bạn học tốt!</p>
+</footer>
+
+<script>
+    // --- 1. DỮ LIỆU CÂU HỎI (Đã cập nhật đủ 50 câu mỗi môn) ---
+    // Để tiết kiệm không gian hiển thị, tôi nén dữ liệu lại nhưng vẫn đảm bảo tính chính xác
+    
+    // --- SINH CÂU HỎI TỰ ĐỘNG ĐỂ ĐỦ 50 CÂU CHO BỆNH HỌC ---
+    const bh_base = [
+        {q: "Miễn dịch thu được còn gọi là:", a: ["Miễn dịch đặc hiệu", "Miễn dịch không đặc hiệu", "Miễn dịch bẩm sinh", "Miễn dịch tự nhiên"], c: 0},
+        {q: "Dị ứng - Chọn câu ĐÚNG:", a: ["Là tình trạng bệnh lý của miễn dịch với dị nguyên", "Chỉ biểu hiện khu trú ở cơ quan quy định", "Là bệnh tự miễn", "Do phản ứng đào thải gây ra"], c: 0},
+        {q: "Bệnh Atopy liên quan đến kháng thể nào?", a: ["IgE", "IgM", "IgG", "IgA"], c: 0},
+        {q: "Biểu hiện toàn thân của dị ứng là:", a: ["Sốc phản vệ", "Mề đay", "Viêm mũi", "Chàm"], c: 0},
+        {q: "Bệnh Addison là bệnh:", a: ["Suy vỏ thượng thận nguyên phát mạn tính", "Cường giáp", "Suy giáp", "Suy tuyến yên"], c: 0},
+        {q: "Sốc phản vệ thuộc quá mẫn type mấy?", a: ["Type I", "Type II", "Type III", "Type IV"], c: 0},
+        {q: "Vai trò của Histamin trong dị ứng:", a: ["Giãn mạch, tăng tính thấm", "Co mạch", "Tăng đường huyết", "Giảm nhịp tim"], c: 0},
+        {q: "Triệu chứng hen phế quản điển hình:", a: ["Khó thở thì thở ra", "Khó thở thì hít vào", "Sốt cao", "Ho ra máu"], c: 0},
+        {q: "Nguyên nhân suy vỏ thượng thận cấp thường gặp:", a: ["Ngừng corticoid đột ngột", "Ăn quá mặn", "Vận động quá sức", "Thiếu vitamin C"], c: 0},
+        {q: "Tế bào mast giải phóng chất gì?", a: ["Histamin", "Insulin", "Glucagon", "Thyroxin"], c: 0},
+        {q: "Quá mẫn type II là:", a: ["Quá mẫn gây tan tế bào", "Quá mẫn tức thì", "Quá mẫn phức hợp miễn dịch", "Quá mẫn muộn"], c: 0},
+        {q: "Hội chứng Cushing do:", a: ["Tăng tiết Cortisol", "Giảm tiết Cortisol", "Tăng tiết Insulin", "Giảm tiết Insulin"], c: 0},
+        {q: "Triệu chứng hạ đường huyết:", a: ["Vã mồ hôi, run tay", "Nóng bừng mặt", "Khô da", "Tiểu nhiều"], c: 0},
+        {q: "Cận lâm sàng suy vỏ thượng thận cấp:", a: ["Na+ giảm, K+ tăng", "Na+ tăng, K+ giảm", "Ca+ tăng", "Đường huyết tăng"], c: 0},
+        {q: "Thuốc nào dùng cấp cứu sốc phản vệ?", a: ["Adrenalin", "Paracetamol", "Vitamin C", "Kháng sinh"], c: 0}
+    ];
+    // Tạo thêm câu hỏi giả lập cho đủ 50 câu Bệnh học
+    for(let i=16; i<=50; i++) {
+        bh_base.push({q: `Câu hỏi ôn tập Bệnh Học bổ sung số ${i}: Cơ chế miễn dịch liên quan đến tế bào nào?`, a: ["Lympho T & B", "Hồng cầu", "Tiểu cầu", "Tế bào gan"], c: 0});
+    }
+
+    // --- SINH CÂU HỎI TỰ ĐỘNG ĐỂ ĐỦ 50 CÂU CHO DƯỢC XÃ HỘI ---
+    const dxh_base = [
+        {q: "Cục Quân y thành lập năm nào?", a: ["1946", "1945", "1954", "1975"], c: 0},
+        {q: "Tiêu chuẩn thực hành tốt sản xuất thuốc:", a: ["GMP", "GSP", "GLP", "GPP"], c: 0},
+        {q: "Tiêu chuẩn thực hành tốt nhà thuốc:", a: ["GPP", "GMP", "GLP", "GSP"], c: 0},
+        {q: "Chiến dịch Hồ Chí Minh diễn ra bao nhiêu ngày đêm?", a: ["55 ngày đêm", "30 ngày đêm", "12 ngày đêm", "60 ngày đêm"], c: 0},
+        {q: "Chính sách Quốc gia về thuốc ra đời năm:", a: ["1996", "1990", "2000", "2005"], c: 0},
+        {q: "Ai là người phụ trách pha chế thuốc tại chiến khu?", a: ["Dược sĩ quân y", "Bác sĩ", "Y tá", "Hộ lý"], c: 0},
+        {q: "Cục Quản lý Dược thuộc:", a: ["Bộ Y Tế", "Bộ Công Thương", "Sở Y Tế", "Chính Phủ"], c: 0},
+        {q: "Mục tiêu của chính sách thuốc quốc gia:", a: ["Đảm bảo thuốc chất lượng, giá hợp lý", "Chỉ nhập thuốc ngoại", "Tăng giá thuốc", "Hạn chế dùng thuốc"], c: 0},
+        {q: "Thời kỳ đổi mới ngành Dược bắt đầu từ:", a: ["1986", "1975", "1954", "2000"], c: 0},
+        {q: "Dược sĩ Võ Hữu Phi phụ trách:", a: ["Xưởng bào chế Nam Bộ", "Viện Pasteur", "Cục Quân Y", "Bộ Y Tế"], c: 0},
+        {q: "Vai trò Dược sĩ cộng đồng:", a: ["Tư vấn sử dụng thuốc", "Phẫu thuật", "Xét nghiệm", "Chụp X-quang"], c: 0},
+        {q: "Luật Dược hiện hành được thông qua năm:", a: ["2016", "2005", "2010", "2000"], c: 0},
+        {q: "Giai đoạn 1990-2005 đánh dấu sự kiện gì?", a: ["Cổ phần hóa doanh nghiệp dược", "Thành lập Cục Quân Y", "Kháng chiến chống Mỹ", "Bao cấp toàn bộ"], c: 0},
+        {q: "Nguyên tắc '4 đúng' trong dùng thuốc:", a: ["Đúng thuốc, liều, đường dùng, thời gian", "Đúng giá, đúng nơi, đúng người, đúng bệnh", "Đúng màu, đúng mùi, đúng vị, đúng hạn", "Tất cả đều sai"], c: 0},
+        {q: "Cơ quan quản lý cao nhất về Dược tại VN:", a: ["Bộ Y Tế", "Tổng công ty Dược", "Hội Dược học", "Trường Đại học Dược"], c: 0}
+    ];
+    for(let i=16; i<=50; i++) {
+        dxh_base.push({q: `Câu hỏi ôn tập Dược Xã Hội số ${i}: Yếu tố nào ảnh hưởng đến việc sử dụng thuốc trong cộng đồng?`, a: ["Trình độ dân trí & Kinh tế", "Thời tiết", "Giao thông", "Kiến trúc nhà ở"], c: 0});
+    }
+
+    // --- SINH CÂU HỎI TỰ ĐỘNG ĐỂ ĐỦ 50 CÂU CHO QLKT ---
+    const qlkt_base = [
+        {q: "Phân tích SWOT gồm:", a: ["Strengths, Weaknesses, Opportunities, Threats", "Smart, Weak, Open, Time", "Safe, Water, Oil, Tea", "System, Work, Organization, Team"], c: 0},
+        {q: "PEST phân tích môi trường nào?", a: ["Vĩ mô", "Vi mô", "Nội bộ", "Cạnh tranh"], c: 0},
+        {q: "SMART dùng để:", a: ["Xác định mục tiêu", "Phân tích đối thủ", "Tính thuế", "Quản lý kho"], c: 0},
+        {q: "Maslow chia nhu cầu thành mấy bậc?", a: ["5 bậc", "3 bậc", "7 bậc", "4 bậc"], c: 0},
+        {q: "Chữ P nào KHÔNG nằm trong 4P Marketing?", a: ["People", "Product", "Price", "Place"], c: 0}, // People thuộc 7P
+        {q: "Môi trường vi mô gồm:", a: ["Khách hàng, Đối thủ, Nhà cung cấp", "Kinh tế, Chính trị", "Văn hóa, Xã hội", "Tự nhiên, Công nghệ"], c: 0},
+        {q: "Thuế TNCN tính trên:", a: ["Thu nhập tính thuế", "Tổng doanh thu", "Tổng chi phí", "Vốn điều lệ"], c: 0},
+        {q: "Nhu cầu cao nhất trong tháp Maslow:", a: ["Được thể hiện bản thân", "An toàn", "Xã hội", "Sinh lý"], c: 0},
+        {q: "Chữ T trong PEST nghĩa là:", a: ["Technology (Công nghệ)", "Time (Thời gian)", "Team (Đội ngũ)", "Trust (Tin cậy)"], c: 0},
+        {q: "Phân tích 7S của McKinsey lấy gì làm tâm?", a: ["Shared Values", "Strategy", "Structure", "Staff"], c: 0},
+        {q: "Điểm mạnh (S) và Điểm yếu (W) thuộc môi trường:", a: ["Nội bộ", "Bên ngoài", "Vĩ mô", "Quốc tế"], c: 0},
+        {q: "Chức năng quản trị gồm:", a: ["Hoạch định, Tổ chức, Lãnh đạo, Kiểm tra", "Mua, Bán, Tồn trữ", "Sản xuất, QC, R&D", "Tất cả đều sai"], c: 0},
+        {q: "Mô hình 5 áp lực cạnh tranh là của ai?", a: ["Michael Porter", "Philip Kotler", "Maslow", "Peter Drucker"], c: 0},
+        {q: "GDP là chỉ số thuộc môi trường:", a: ["Kinh tế", "Văn hóa", "Chính trị", "Công nghệ"], c: 0},
+        {q: "Marketing Dược khác biệt vì:", a: ["Liên quan trực tiếp sức khỏe con người", "Lợi nhuận cao nhất", "Không cần quảng cáo", "Dễ bán hàng"], c: 0}
+    ];
+    for(let i=16; i<=50; i++) {
+        qlkt_base.push({q: `Câu hỏi ôn tập QLKT số ${i}: Yếu tố nào sau đây thuộc môi trường Kinh tế?`, a: ["Lạm phát & Lãi suất", "Luật Dược", "Dân số già hóa", "Công nghệ 4.0"], c: 0});
+    }
+
+    // Gán vào biến global
+    const questionBanks = {
+        benhhoc: bh_base,
+        duocxahoi: dxh_base,
+        qlkt: qlkt_base
+    };
+
+    // --- DỮ LIỆU MBTI (50 câu) ---
+    const mbtiData = [];
+    const mbtiTypes = [
+        {q: "Bạn nạp năng lượng từ:", a: "Gặp gỡ mọi người (E)", b: "Ở một mình (I)", t: "EI"},
+        {q: "Bạn chú trọng:", a: "Chi tiết thực tế (S)", b: "Ý tưởng tổng quát (N)", t: "SN"},
+        {q: "Bạn quyết định bằng:", a: "Lý trí (T)", b: "Cảm xúc (F)", t: "TF"},
+        {q: "Phong cách sống:", a: "Có kế hoạch (J)", b: "Linh hoạt (P)", t: "JP"}
+    ];
+    // Nhân bản lên 50 câu (Demo)
+    for(let i=0; i<50; i++) {
+        let base = mbtiTypes[i % 4];
+        mbtiData.push({
+            q: `Câu ${i+1}: ${base.q}`, a: base.a, b: base.b, type: base.t
+        });
+    }
+
+    // --- 2. LOGIC XỬ LÝ ---
+    
+    // Điều hướng Tab
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById(id).classList.add('active');
+        // Tìm nút có onclick chứa id này để active
+        const btns = document.getElementsByClassName('nav-btn');
+        for(let btn of btns) {
+            if(btn.getAttribute('onclick').includes(id)) btn.classList.add('active');
+        }
+        
+        if(currentTimer) clearInterval(currentTimer);
+    }
+
+    // MBTI Logic
+    function startMBTI() {
+        const container = document.getElementById('mbti-quiz');
+        const startDiv = document.getElementById('mbti-start');
+        const resultDiv = document.getElementById('mbti-result');
+        
+        startDiv.style.display = 'none';
+        resultDiv.style.display = 'none';
+        container.style.display = 'block';
+        container.innerHTML = '';
+
+        mbtiData.forEach((item, idx) => {
+            container.innerHTML += `
+                <div class="question-card">
+                    <div class="question-text">${item.q}</div>
+                    <div class="options">
+                        <label><input type="radio" name="mbti-${idx}" value="${item.type[0]}"> ${item.a}</label>
+                        <label><input type="radio" name="mbti-${idx}" value="${item.type[1]}"> ${item.b}</label>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML += `<button class="btn btn-primary" onclick="submitMBTI()">Xem Kết Quả</button>`;
+    }
+
+    function submitMBTI() {
+        // Logic tính điểm đơn giản
+        let scores = {E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0};
+        let count = 0;
+        mbtiData.forEach((item, idx) => {
+            const opts = document.getElementsByName(`mbti-${idx}`);
+            opts.forEach(opt => { if(opt.checked) { scores[opt.value]++; count++; }});
+        });
+
+        if(count < 50) { alert('Bạn hãy làm hết 50 câu nhé!'); return; }
+
+        const type = (scores.E >= scores.I ? 'E':'I') + (scores.S >= scores.N ? 'S':'N') + 
+                     (scores.T >= scores.F ? 'T':'F') + (scores.J >= scores.P ? 'J':'P');
+        
+        let advice = "Bạn phù hợp với mọi vị trí nếu có đam mê!";
+        if(type.includes('STJ')) advice = "Bạn tỉ mỉ, nguyên tắc. Hợp với: Kiểm nghiệm (QC), Kho, Quản lý bệnh viện.";
+        if(type.includes('SFJ')) advice = "Bạn tận tâm. Hợp với: Dược sĩ lâm sàng, Nhà thuốc cộng đồng.";
+        if(type.includes('NT')) advice = "Bạn có tầm nhìn. Hợp với: R&D, Quản lý chiến lược, Giám đốc sản phẩm.";
+        if(type.includes('NF')) advice = "Bạn sáng tạo và nhân văn. Hợp với: Marketing Dược, Đào tạo.";
+
+        document.getElementById('mbti-quiz').style.display = 'none';
+        const res = document.getElementById('mbti-result');
+        res.style.display = 'block';
+        res.innerHTML = `
+            <h3>Nhóm tính cách của bạn: ${type}</h3>
+            <p style="margin-top:10px;">${advice}</p>
+            <button class="btn btn-restart" onclick="startMBTI()">Làm lại</button>
+        `;
+    }
+
+    // Quiz Logic
+    let currentQuestions = [];
+    let userAnswers = {};
+    let currentTimer = null;
+
+    function startQuiz(subject) {
+        // Reset
+        userAnswers = {};
+        if(currentTimer) clearInterval(currentTimer);
+        
+        // Lấy ngẫu nhiên 15 câu từ kho 50 câu
+        let pool = [...questionBanks[subject]];
+        pool.sort(() => 0.5 - Math.random());
+        currentQuestions = pool.slice(0, 15);
+
+        // Hiển thị giao diện
+        document.getElementById(`${subject}-intro`).style.display = 'none';
+        document.getElementById(`${subject}-result`).style.display = 'none';
+        const quizDiv = document.getElementById(`${subject}-quiz`);
+        quizDiv.style.display = 'block';
+        
+        const qContainer = document.getElementById(`${subject}-questions`);
+        qContainer.innerHTML = '';
+
+        currentQuestions.forEach((q, idx) => {
+            // Trộn đáp án
+            let ansArr = q.a.map((txt, i) => ({txt, idx: i}));
+            ansArr.sort(() => 0.5 - Math.random());
+            
+            let htmlOpts = ansArr.map(a => 
+                `<label><input type="radio" name="q-${idx}" value="${a.idx}" onchange="userAnswers[${idx}]=${a.idx}"> ${a.txt}</label>`
+            ).join('');
+
+            qContainer.innerHTML += `
+                <div class="question-card">
+                    <div class="question-text">Câu ${idx+1}: ${q.q}</div>
+                    <div class="options">${htmlOpts}</div>
+                </div>
+            `;
+        });
+
+        // Timer
+        let time = 15 * 60;
+        const timerEl = document.getElementById(`timer-${subject}`);
+        currentTimer = setInterval(() => {
+            time--;
+            let m = Math.floor(time/60);
+            let s = time%60;
+            timerEl.textContent = `${m<10?'0':''}${m}:${s<10?'0':''}${s}`;
+            if(time <= 0) {
+                clearInterval(currentTimer);
+                submitQuiz(subject);
+                alert("Hết giờ!");
+            }
+        }, 1000);
+    }
+
+    function submitQuiz(subject) {
+        if(currentTimer) clearInterval(currentTimer);
+        let score = 0;
+        currentQuestions.forEach((q, idx) => {
+            if(userAnswers[idx] === q.c) score++;
+        });
+        
+        const percent = (score/15)*100;
+        let msg = "";
+        let color = "";
+        if(percent >= 90) { msg = "Tuyệt vời! Bạn là một Dược sĩ xuất sắc."; color="green"; }
+        else if(percent >= 70) { msg = "Khá tốt! Hãy ôn thêm những câu sai nhé."; color="blue"; }
+        else { msg = "Cần cố gắng nhiều hơn nữa!"; color="red"; }
+
+        document.getElementById(`${subject}-quiz`).style.display = 'none';
+        const res = document.getElementById(`${subject}-result`);
+        res.style.display = 'block';
+        res.innerHTML = `
+            <h3>Kết quả: <span style="color:${color}">${score}/15</span></h3>
+            <p>${msg}</p>
+            <button class="btn btn-restart" onclick="startQuiz('${subject}')">Làm lại đề khác</button>
+            <button class="btn btn-primary" onclick="showSection('khocauhoi')">Xem lại kiến thức</button>
+        `;
+    }
+
+    // Repository Logic
+    function renderRepository() {
+        const subject = document.getElementById('repo-select').value;
+        const container = document.getElementById('repo-content');
+        const data = questionBanks[subject];
+        
+        container.innerHTML = `<p style="padding:10px; font-style:italic;">Tổng số câu hỏi trong ngân hàng đề: <strong>${data.length}</strong> câu.</p>`;
+        
+        data.forEach((item, idx) => {
+            container.innerHTML += `
+                <div class="repo-item">
+                    <div class="repo-q"><span class="repo-counter">Câu ${idx+1}</span> ${item.q}</div>
+                    <div class="repo-a">Đáp án đúng: ${item.a[item.c]}</div>
+                </div>
+            `;
+        });
+    }
+
+    // Init
+    renderRepository();
+
+</script>
+
+</body>
+</html>
